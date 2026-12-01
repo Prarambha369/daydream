@@ -1,7 +1,7 @@
 <script lang="ts">
 
 	const eventName = "Butwal";
-	const eventLocation = "Butwal,Nepal ";
+	const eventLocation = "Butwal, Nepal";
 	const eventAddress = "";
 
 	//const directionsURL = "https://www.google.com/maps/search/1600+pennsylvania+avenue+washington+dc/"
@@ -24,33 +24,6 @@
 		let sponsorTiers: SponsorTier[] = [];
 		const sponsors = [];
 
-	// Schedule Configuration - You don't need to use this exact schedule, this is just an example!
-	const scheduleData: { title: string; items: { event: string; time: string; }[] }[] = [
-		{
-			title: "Saturday, September 27th",
-			items: [
-				{ event: "Doors open", time: "11:00 AM" },
-				{ event: "Opening ceremony", time: "12:00 PM" },
-				{ event: "Lunch", time: "12:30 PM" },
-				{ event: "Start working on your project!", time: "1:00 PM" },
-				{ event: "Workshop 1", time: "2:00 PM" },
-				{ event: "Activity 1", time: "4:00 PM" },
-				{ event: "Workshop 2", time: "4:00 PM" },
-				{ event: "Dinner", time: "6:00 PM" },
-				{ event: "Lightning talks", time: "8:00 PM" },
-				{ event: "Midnight surprise", time: "12:00 AM" }
-			]
-		},
-		{
-			title: "Sunday, September 28th",
-			items: [
-				{ event: "Breakfast", time: "8:00 AM" },
-				{ event: "Demos!", time: "10:30 AM" },
-				{ event: "Closing ceremony", time: "12:00 PM" }
-			]
-		}
-	];
-
 	
 	import { onMount } from "svelte";
 	import { gsap } from "gsap";
@@ -67,12 +40,12 @@
 	// Get current URL for dynamic metadata
 	$: currentUrl = `https://daydream.butwalhacks.com${$page.url.pathname}`;
 	$: pageTitle = `Daydream ${eventName} - ${eventLocation} Game Jam`;
-	$: pageDescription = `Join Daydream ${eventName} in ${eventLocation}! A teen-led game jam where you'll build amazing games with other high schoolers. Food, workshops, and prizes included!`;
+	$: pageDescription = `Daydream ${eventName} was a teen-led game jam held October 10–12, 2025 at Arambha Resort in ${eventLocation}, where high schoolers built games together with food, workshops, and prizes.`;
 	$: pageKeywords = `game jam, hackathon, teen coding, Hack Club, game development, ${eventLocation}, ${eventName}`;
 
 	// Cities where the game jam is happening
 	const cities = `Butwal
-	September
+	October
 	Hackathon
 	Gamejam
 	Butwal Hacks
@@ -677,7 +650,7 @@
 			<h2
 			class="text-xl font-serif bg-gradient-to-b from-[#487DAB] to-[#3F709A] bg-clip-text text-transparent absolute left-1/2 max-sm:translate-y-4 max-sm:mb-0 max-md:-mb-8 md:left-[calc(50%+4rem)] -translate-x-1/2 bottom-8 italic w-max md:text-lg max-sm:text-lg"
 			>
-			Butwal at September 27th & 28th
+			Butwal · October 10–12, 2025
 			</h2>
 			<img src="daydream.png" alt="Daydream" class="h-40 mb-6 w-auto object-contain max-w-full px-4" />
 			<a href="https://butwalhacks.com" class="absolute top-0 -right-6 max-sm:right-0 max-sm:scale-80 animate-hover ![animation-delay:0.9s] ![--hover:-0.2rem]">
@@ -701,7 +674,7 @@
 			</h4>
 		</div>
 		
-						<EventEnded />
+						<EventEnded details="Held October 10–12, 2025 at Arambha Resort, Butwal." />
 						<div class="flex flex-col sm:flex-row items-center justify-center gap-4 my-8">
 							<a
 								href="https://butwalhacks.com" 
@@ -803,78 +776,6 @@
 
 </div>
 
-<!-- Schedule Container -->
-<div class="w-full bg-[#FCEFC5] py-16 px-8 flex justify-center">
-	<div class="relative max-w-4xl w-full">
-		<!-- Billboard Container -->
-		<div class="relative bg-[#f0f9ff] border-[10px] border-b-[16px] border-[#888896] rounded-lg rounded-b-xl mx-auto z-40">
-			<!-- Billboard Lights (top) -->
-			<img 
-				src="/billboard-lights.png" 
-				alt="" 
-				class="absolute top-0 left-0 w-full h-auto object-contain pointer-events-none z-10 -translate-y-[calc(100%+9px)]"
-			>
-			
-			<!-- Header Section -->
-			<div class="w-full bg-[url('/billboard-bg-texture.png')] bg-contain bg-repeat py-6 relative" style="border-bottom: 8px solid #B4B4C5;">
-				<h2 class="text-4xl font-serif text-[#F0F0FF] text-center">
-					Schedule
-				</h2>
-				<!-- Brush texture overlay for header -->
-				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
-			</div>
-			
-			<!-- Main Content Area -->
-			<div class="relative bg-gradient-to-b from-[#CCF4FD] to-[#AECDF6] px-8 pt-8 pb-16">
-				<!-- Brush texture overlay for content -->
-				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
-				
-				<!-- Schedule Content -->
-				<div class="relative z-10">
-					{#each scheduleData as day, dayIndex}
-						<div class="bg-white/50 py-6 -mx-8 {dayIndex < scheduleData.length - 1 ? 'mb-8' : ''}">
-							<h3 class="text-2xl font-sans font-bold text-[#335969] mb-6 text-center px-8 max-sm:text-xl max-sm:px-4">
-								{day.title}
-							</h3>
-							
-							<div class="max-w-xl mx-auto px-4">
-								{#each day.items as item, index}
-									<div class="flex items-center justify-between py-2">
-										<span class="text-lg font-sans text-[#477783]">{item.event}</span>
-										<span class="text-lg font-sans text-[#477783]">{item.time}</span>
-									</div>
-									{#if index < day.items.length - 1}
-										<div class="h-[2px] bg-white/30"></div>
-									{/if}
-								{/each}
-							</div>
-						</div>
-					{/each}
-				</div>
-			</div>
-			
-			<!-- Billboard Bars (bottom) -->
-			<div 
-				class="absolute bottom-0 -left-[5px] w-[calc(100%+10px)] h-6 bg-[url('/billboard-bars.png')] bg-repeat-x bg-contain bg-center pointer-events-none z-10 border-[#9898a7] border-x-[6px]"
-			></div>
-		</div>
-		
-		<!-- Billboard Pillars -->
-		<div 
-			class="absolute top-1/2 left-[15%] w-[10vw] max-w-12 -bottom-12 bg-[url('/billboard-pillar.png')] bg-repeat-y pointer-events-none bg-contain"
-			style="box-shadow: inset 0 8px 12px -6px rgba(0, 0, 0, 0.1);"
-		>
-			<div class="absolute bottom-0 left-0 w-full h-auto bg-[url('/clouds-loop.png')] bg-no-repeat bg-contain bg-bottom pointer-events-none aspect-[2/1]"></div>
-		</div>
-		<div 
-			class="absolute top-1/2 right-[15%] w-[10vw] max-w-12 -bottom-12 bg-[url('/billboard-pillar.png')] bg-repeat-y pointer-events-none bg-contain"
-			style="box-shadow: inset 0 8px 12px -6px rgba(0, 0, 0, 0.1);"
-		>
-			<div class="absolute bottom-0 left-0 w-full h-auto bg-[url('/clouds-loop.png')] bg-no-repeat bg-contain bg-bottom pointer-events-none aspect-[2/1]"></div>
-		</div>
-	</div>
-</div>
-
 {#if sponsorsEnabled}
 <!-- Second Billboard Section -->
 <div class="w-full bg-[#FCEFC5] pb-16 pt-6 px-8 flex justify-center">
@@ -966,14 +867,14 @@
 				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
 				<div class="relative z-10 min-h-40 flex flex-col items-center justify-center">
 					<img src="/map-flag.png" alt="Venue Map" class="w-20 h-20 object-contain mb-4" />
-					<h3 class="text-2xl font-bold text-center mb-2 text-[#335969]">Synth Bit Group Pvt Ltd</h3> 
+					<h3 class="text-2xl font-bold text-center mb-2 text-[#335969]">Arambha Resort</h3> 
 					<p class="text-lg text-[#335969] text-center mb-4">Butwal, Nepal</p>
 					<p class="text-lg text-[#335969] text-center mb-4"></p>
 					
 					<!-- Embedded Map -->
 					<div class="w-full max-w-2xl h-64 mb-4 rounded-lg overflow-hidden border-2 border-[#335969]/20">
 						<iframe 
-							src = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4544.5040341230115!2d83.4649!3d27.699683999999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39968700617e1c89%3A0x6b734339d6ce40b6!2sSynth%20Bit%20Group%20Pvt%20Ltd!5e1!3m2!1sen!2snp!4v1755841201372!5m2!1sen!2snp"
+							src="https://www.google.com/maps?q=Arambha+Resort,+Butwal,+Nepal&output=embed"
 							width="100%" 
 							height="100%" 
 							style="border:0;" 
@@ -984,7 +885,7 @@
 						</iframe>
 					</div>
 
-					<a href="https://www.google.com/maps/place/Synth+Bit+Group+Pvt+Ltd/@27.699684,83.4623251,1044m/data=!3m2!1e3!4b1!4m6!3m5!1s0x39968700617e1c89:0x6b734339d6ce40b6!8m2!3d27.699684!4d83.4649!16s%2Fg%2F11y402x2js?entry=tts&g_ep=EgoyMDI1MDgxOS4wIPu8ASoASAFQAw%3D%3D&skid=aeb14951-b594-4d25-9cea-61f81fe36166" target="_blank" class="underline text-blue-700 hover:text-blue-900">View on Google Maps</a>
+					<a href="https://www.google.com/maps/search/?api=1&query=Arambha+Resort+Butwal+Nepal" target="_blank" class="underline text-blue-700 hover:text-blue-900">View on Google Maps</a>
 				</div>
 			</div>
 			<div class="absolute bottom-0 -left-[5px] w-[calc(100%+10px)] h-6 bg-[url('/billboard-bars.png')] bg-repeat-x bg-contain bg-center pointer-events-none z-10 border-[#9898a7] border-x-[6px]"></div>
