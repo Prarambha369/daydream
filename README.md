@@ -44,6 +44,8 @@ The site is published as a fully static build on **Cloudflare Pages** (Free plan
 - `svelte.config.js` uses `@sveltejs/adapter-static`. Every route is prerendered to `build/`, and `build/404.html` is served for unknown paths.
 - `static/_headers` sets the response headers (CORS on every path, plus long-lived caching for `/_app/immutable/*`).
 - `.github/workflows/deploy-pages.yml` builds and deploys on every push to `main`, and can also be run by hand from the Actions tab. It needs the repo secret `CLOUDFLARE_API_TOKEN` (Pages: Edit) and the repo variable `CLOUDFLARE_ACCOUNT_ID`.
+- `npm run build` also runs `scripts/sitemap.js`, which writes `build/sitemap.xml` with every page and a `<lastmod>` taken from the git history of that page's sources (so the deploy checks out full history). `static/robots.txt` points to it.
+- `.github/workflows/indexnow.yml` runs after each successful deploy, waits until the new sitemap is live, and sends the pages that changed since the previous deploy to [IndexNow](https://www.indexnow.org/) (Bing, Yandex and others). The key is served at `/7a7daccc49cc84d9dcc53c394dbef90f.txt`; it is public by design. To submit every page, run `gh workflow run indexnow.yml --repo Prarambha369/daydream --ref main`.
 - The site needs no runtime server and no environment variables. `.env.example` and the `Dockerfile` are left over from the original Airtable-backed version.
 
 To deploy by hand:

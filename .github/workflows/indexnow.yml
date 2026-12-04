@@ -1,0 +1,126 @@
+name: IndexNow
+
+# Tells IndexNow search engines (Bing, Yandex, Seznam, Naver, ...) about new and
+# changed pages once a production deploy is live.
+#
+# After each successful "Deploy to Cloudflare Pages" run on main, this submits the
+# pages whose sources changed since the previous successful deploy. Run it by hand
+# (workflow_dispatch) to submit every URL in the sitemap.
+
+on:
+  workflow_run:
+    workflows: [Deploy to Cloudflare Pages]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Which URLs to submit
+        type: choice
+        options: [full-sitemap]
+        default: full-sitemap
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  SITE: https://daydream.butwalhacks.com
+  HOST: daydream.butwalhacks.com
+  INDEXNOW_KEY: 7a7daccc49cc84d9dcc53c394dbef90f
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Work out which URLs to submit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "Manual run: submitting the whole sitemap."
+            node scripts/sitemap.js --urls > urls.txt
+          else
+            # Diff against the previous successful production deploy, not the push's
+            # "before" commit: deploys cancel each other, so some pushes never went live.
+            prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=50" \
+              --jq "[.workflow_runs[] | select(.id < $RUN_ID)][0].head_sha // empty")
+            if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
+              echo "Changes since previous deploy $prev:"
+              node scripts/sitemap.js --changed "$prev" HEAD > urls.txt
+            else
+              echo "No earlier deploy found: submitting the whole sitemap."
+              node scripts/sitemap.js --urls > urls.txt
+            fi
+          fi
+          cat urls.txt
+          echo "COUNT=$(grep -c . urls.txt || true)" >> "$GITHUB_ENV"
+
+      - name: Wait for this deploy to be live
+        if: env.COUNT != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          node scripts/sitemap.js --print > expected-sitemap.xml
+          for i in $(seq 1 60); do
+            key=$(curl -fsS -H 'Cache-Control: no-cache' "$SITE/$INDEXNOW_KEY.txt?t=$(date +%s)" || true)
+            if [ "$key" = "$INDEXNOW_KEY" ] &&
+               curl -fsS -H 'Cache-Control: no-cache' "$SITE/sitemap.xml?t=$(date +%s)" -o live-sitemap.xml &&
+               cmp -s live-sitemap.xml expected-sitemap.xml; then
+              echo "Live sitemap and key file match this commit."
+              exit 0
+            fi
+            # A newer deploy already replaced this one. It contains these changes too,
+            # and its own IndexNow run diffs against this commit, so submit now.
+            if [ -n "${RUN_ID:-}" ] && [ -n "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?branch=main&status=success&per_page=20" \
+                 --jq "[.workflow_runs[] | select(.id > $RUN_ID)][0].id // empty")" ]; then
+              echo "A newer deploy is live; submitting these URLs against it."
+              exit 0
+            fi
+            echo "Not live yet (attempt $i), waiting 15s..."
+            sleep 15
+          done
+          echo "::error::Deploy did not go live within 15 minutes"
+          diff expected-sitemap.xml live-sitemap.xml || true
+          exit 1
+
+      - name: Submit to IndexNow
+        if: env.COUNT != '0'
+        run: |
+          set -euo pipefail
+          jq -n --arg host "$HOST" --arg key "$INDEXNOW_KEY" --arg loc "$SITE/$INDEXNOW_KEY.txt" \
+            --rawfile urls urls.txt \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: ($urls | split("\n") | map(select(length > 0)))}' \
+            > payload.json
+          cat payload.json
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data-binary @payload.json)
+          echo "IndexNow responded HTTP $status"
+          cat response.txt; echo
+          case "$status" in
+            200|202) echo "Submitted $COUNT URL(s)." ;;
+            *) echo "::error::IndexNow rejected the submission (HTTP $status)"; exit 1 ;;
+          esac
+
+      - name: Nothing to submit
+        if: env.COUNT == '0'
+        run: echo "No page sources changed since the previous deploy."

@@ -18,6 +18,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history so scripts/sitemap.js can date each page from git.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
