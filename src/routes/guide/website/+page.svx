@@ -47,7 +47,7 @@ const sponsors = [
 // Schedule Configuration - You don't need to use this schedule, this is just an example!
 const scheduleData = {
     saturday: {
-        title: "Saturday, September 27th",
+        title: "Saturday",
         items: [
             { event: "Doors open", time: "11:00 AM" },
             { event: "Opening ceremony", time: "12:00 PM" },
@@ -62,7 +62,7 @@ const scheduleData = {
         ]
     },
     sunday: {
-        title: "Sunday, September 28th",
+        title: "Sunday",
         items: [
             { event: "Breakfast", time: "8:00 AM" },
             { event: "Demos!", time: "10:30 AM" },

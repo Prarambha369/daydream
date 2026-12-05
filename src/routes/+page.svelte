@@ -40,7 +40,7 @@
 	// Get current URL for dynamic metadata
 	$: currentUrl = `https://daydream.butwalhacks.com${$page.url.pathname}`;
 	$: pageTitle = `Daydream ${eventName} - ${eventLocation} Game Jam`;
-	$: pageDescription = `Daydream ${eventName} was a teen-led game jam held October 10–12, 2025 at Arambha Resort in ${eventLocation}, where high schoolers built games together with food, workshops, and prizes.`;
+	$: pageDescription = `Daydream ${eventName} was a free game jam for high schoolers held October 10–12, 2025 at Arambha Resort in ${eventLocation}, organized by Butwal Hacks.`;
 	$: pageKeywords = `game jam, hackathon, teen coding, Hack Club, game development, ${eventLocation}, ${eventName}`;
 
 	// Cities where the game jam is happening

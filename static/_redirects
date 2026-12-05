@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects. The /example and /novi template pages were removed;
+# send old links and search results to the home page.
+/example   /  301
+/example/  /  301
+/novi      /  301
+/novi/     /  301

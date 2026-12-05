@@ -299,7 +299,15 @@
 </script>
 
 <svelte:head>
-	<title>Event Location Map</title>
+	<title>Daydream Butwal Venue: Arambha Resort, Butwal, Nepal</title>
+	<meta name="description" content="Where Daydream Butwal took place: Arambha Resort in Butwal, Nepal, on October 10–12, 2025. Venue details, directions in Google Maps and what to bring." />
+	<link rel="canonical" href="https://daydream.butwalhacks.com/event-map" />
+	<meta property="og:title" content="Daydream Butwal Venue: Arambha Resort, Butwal, Nepal" />
+	<meta property="og:description" content="Where Daydream Butwal took place: Arambha Resort in Butwal, Nepal, on October 10–12, 2025. Venue details, directions in Google Maps and what to bring." />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://daydream.butwalhacks.com/event-map" />
+	<meta name="twitter:title" content="Daydream Butwal Venue: Arambha Resort, Butwal, Nepal" />
+	<meta name="twitter:description" content="Where Daydream Butwal took place: Arambha Resort in Butwal, Nepal, on October 10–12, 2025. Venue details, directions in Google Maps and what to bring." />
 </svelte:head>
 
 <!-- Mouse trailer SVGs -->
@@ -315,7 +323,68 @@
 	<!-- Individual path segments will be added here dynamically -->
 </svg>
 
-<div bind:this={mapContainer} class="w-full h-screen"></div>
+<div bind:this={mapContainer} class="w-full h-[70vh]" aria-label="Map"></div>
+
+<main class="max-w-3xl mx-auto px-6 py-12 text-[#335969] font-sans space-y-6">
+	<h1 class="text-4xl font-serif">Daydream Butwal venue: Arambha Resort</h1>
+	<p class="text-lg leading-relaxed">
+		Daydream Butwal, a game jam for high schoolers organized by Butwal Hacks, took place at Arambha Resort in Butwal, Nepal, on October 10–12, 2025. The event has ended. Thanks to everyone who came!
+	</p>
+
+	<h2 class="text-2xl font-serif">Event details</h2>
+	<dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 leading-relaxed">
+		<dt class="font-semibold">When</dt>
+		<dd>October 10–12, 2025</dd>
+		<dt class="font-semibold">Where</dt>
+		<dd>Arambha Resort, Butwal, Nepal</dd>
+		<dt class="font-semibold">Who</dt>
+		<dd>High-school and upper-middle-school students, all skill levels</dd>
+		<dt class="font-semibold">Cost</dt>
+		<dd>Free, with food, swag and workshops included</dd>
+		<dt class="font-semibold">Organizer</dt>
+		<dd>Butwal Hacks, as part of Hack Club’s Daydream</dd>
+	</dl>
+
+	<h2 class="text-2xl font-serif">Getting there</h2>
+	<p class="leading-relaxed">
+		The venue is Arambha Resort in Butwal. For directions from where you are, <a href="https://www.google.com/maps/search/?api=1&amp;query=Arambha+Resort+Butwal+Nepal" target="_blank" rel="noopener" class="underline text-[#4477A3] hover:text-[#335969]">open Arambha Resort in Google Maps</a>, which will plan a route by car, bus or on foot.
+	</p>
+
+	<h2 class="text-2xl font-serif">What participants brought</h2>
+	<p class="leading-relaxed">
+		Daydream Butwal ran over several days, so participants were asked to bring:
+	</p>
+	<ul class="list-disc pl-6 space-y-1 leading-relaxed">
+		<li>A laptop and its charger</li>
+		<li>Toiletries</li>
+		<li>A sleeping bag</li>
+		<li>An open mind. No coding experience was needed, and workshops helped beginners get started.</li>
+	</ul>
+	<p class="leading-relaxed">
+		Everyone at the venue was expected to follow the <a href="https://hackclub.com/conduct/" class="underline text-[#4477A3] hover:text-[#335969]">Hack Club code of conduct</a>, so the event stayed safe, fun and welcoming.
+	</p>
+
+	<h2 class="text-2xl font-serif">Projects and photos</h2>
+	<p class="leading-relaxed">
+		The <a href="https://www.butwalhacks.com/events/daydream-butwal" class="underline text-[#4477A3] hover:text-[#335969]">Daydream Butwal event page on butwalhacks.com</a> has the event details along with sections for submitted projects, teams and photos, and links to other Butwal Hacks game jams and hackathons for students across Nepal.
+	</p>
+
+	<h2 class="text-2xl font-serif">Common questions</h2>
+	<dl class="space-y-3 leading-relaxed">
+		<dt class="font-semibold">Did I need to know how to code?</dt>
+		<dd>No. The game jam was for all skill levels, and workshops helped everyone learn game development together.</dd>
+		<dt class="font-semibold">What could teams make?</dt>
+		<dd>Any type of game, such as a platformer, visual novel or clicker game, as long as it was published on itch.io for others to play.</dd>
+		<dt class="font-semibold">Who supported the event?</dt>
+		<dd>Jukebox was our sticker partner. The tiers offered to sponsors are listed on the <a href="/sponsor-us" class="underline text-[#4477A3] hover:text-[#335969]">sponsor page</a>.</dd>
+	</dl>
+
+	<h2 class="text-2xl font-serif">More about Daydream</h2>
+	<p class="leading-relaxed">
+		Daydream Butwal was one of many Daydream game jams held in cities around the world. Teams built games and published them on itch.io for others to play. Read more on the <a href="/" class="underline text-[#4477A3] hover:text-[#335969]">Daydream Butwal home page</a>, see <a href="/map" class="underline text-[#4477A3] hover:text-[#335969]">Daydream around the world</a>, or email <a href="mailto:daydream@butwalhacks.com" class="underline text-[#4477A3] hover:text-[#335969]">daydream@butwalhacks.com</a> with any questions.
+	</p>
+</main>
+
 
 <style>
 	:global(body) {

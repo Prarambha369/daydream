@@ -28,3 +28,29 @@ Run to the washrooms. Hide behind a table. I don't care. PHONES in POCKETS. Alwa
 You're human. You will burn out. Take 10 min breaks in the organizer's room, sleep 4-8 hours if it's a 24 hour event. 
 
 The event depends on you running smoothly. But no one's Superman. We need you rested and ready. Your teammates have your back.   
+
+## Day-of checklist ✅
+
+The three laws keep people happy. This checklist keeps the event running. Everything here comes from the earlier parts of this guide, so check those pages for the details.
+
+### Before doors open
+
+* **Print the run of show.** Every organizer should know what happens in each room and when. See the [logistics guide](/guide/logistics) for examples.
+* **Confirm your people.** You need at least one driver for errands (two is better, with one staying overnight), mentors with game dev or hackathon experience, one adult supervisor for every ~35 attendees, and someone trained in first aid.
+* **Check waivers.** Make sure every participant's waiver is signed before they start building.
+
+### Opening ceremony
+
+* **Explain what "shipped" means.** Every team needs a game published on [itch.io](https://itch.io) that runs on someone else's computer. A YouTube video, Google Drive file or localhost link does not count.
+* **Explain how voting and prizes work,** so nobody is surprised at the end.
+
+### During the jam
+
+* Walk around, check in with every team and offer help, following Law \#1.
+* Expect submissions to be pushed back by about 30 minutes, and plan the rest of the schedule around that.
+
+### Demos, voting and closing
+
+* Have teams submit on [Podium](https://podium.hackclub.com), which checks that each game is playable, then hand out t-shirts once a project is approved.
+* Run demos expo-style: half the teams present while the other half walk around, then swap, then open voting.
+* Keep prizes small and fun. The point of a hackathon is building, not winning.
