@@ -341,7 +341,7 @@
 	<h2 class="text-2xl font-serif">How a Daydream works</h2>
 	<ol class="list-decimal pl-6 space-y-2 leading-relaxed">
 		<li>Sign up for the Daydream in your city.</li>
-		<li>Attend a workshop and learn about game development. Workshops ran before and during the event, on Slack and in person, and used Godot.</li>
+		<li>Attend a workshop and learn about game development. Workshops ran before Daydream, on Slack and in person, and taught game development with Godot.</li>
 		<li>Find a team of other teenagers at the event.</li>
 		<li>Start building your game. No experience is needed.</li>
 		<li>Share what you made with the world. Every game has to be published on itch.io so other participants can play it.</li>
@@ -352,7 +352,7 @@
 
 	<h2 class="text-2xl font-serif">Need inspiration?</h2>
 	<p class="leading-relaxed">
-		These games from past Hack Club hackathons were shared with Daydream participants as examples of what a small team can ship in a weekend: <em>Remedy Renemy</em> by Tongyu and Kai Ling, <em>Not an Idle</em> by Armand, and <em>SPEEDTICKERS</em> by Agustin.
+		These games from past Hack Club hackathons were shared with Daydream participants to get them inspired: <em>Remedy Renemy</em> by Tongyu and Kai Ling, <em>Not an Idle</em> by Armand, and <em>SPEEDTICKERS</em> by Agustin.
 	</p>
 
 	<h2 class="text-2xl font-serif">Run a Daydream in your city</h2>

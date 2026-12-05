@@ -366,7 +366,7 @@
 
 	<h2 class="text-2xl font-serif">Projects and photos</h2>
 	<p class="leading-relaxed">
-		Butwal Hacks keeps a page for every event it runs. The <a href="https://www.butwalhacks.com/events/daydream-butwal" class="underline text-[#4477A3] hover:text-[#335969]">Daydream Butwal event page on butwalhacks.com</a> has the event details along with sections for submitted projects, teams and photos, and links to other Butwal Hacks game jams and hackathons for students across Nepal.
+		The <a href="https://www.butwalhacks.com/events/daydream-butwal" class="underline text-[#4477A3] hover:text-[#335969]">Daydream Butwal event page on butwalhacks.com</a> has the event details along with sections for submitted projects, teams and photos, and links to other Butwal Hacks game jams and hackathons for students across Nepal.
 	</p>
 
 	<h2 class="text-2xl font-serif">Common questions</h2>
