@@ -77,7 +77,7 @@ Hi [First Name of Employee from company],
 
 I'm [First Name], a 17-year-old student from [City]. I'm also organizing [City's] \[what makes your Daydream special, ex: first 24 hour] hackathon.
 
-September 27-28, we're organizing <a href="https://daydream.hackclub.com/">Daydream</a> [City], a <strong>24-hour high school hackathon for 100 teens at [Venue]</strong>. Daydream is dreamed up by Hack Club, a global coding nonprofit supported by Dell and GitHub.
+[Dates], we're organizing <a href="https://daydream.hackclub.com/">Daydream</a> [City], a <strong>24-hour high school hackathon for 100 teens at [Venue]</strong>. Daydream is dreamed up by Hack Club, a global coding nonprofit supported by Dell and GitHub.
 
 Learning to code through hackathons helped me make some of my best memories—and friends. It changed my life, and I want to bring that experience to more students\!
 

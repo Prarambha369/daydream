@@ -298,7 +298,15 @@
 </script>
 
 <svelte:head>
-	<title>Daydream Events Map</title>
+	<title>Daydream Game Jams Around the World | Butwal Hacks</title>
+	<meta name="description" content="Daydream is the Hack Club game jam for teens, held in about 100 cities. See how it works and find Daydream Butwal, held October 10–12, 2025 in Butwal, Nepal." />
+	<link rel="canonical" href="https://daydream.butwalhacks.com/map" />
+	<meta property="og:title" content="Daydream Game Jams Around the World | Butwal Hacks" />
+	<meta property="og:description" content="Daydream is the Hack Club game jam for teens, held in about 100 cities. See how it works and find Daydream Butwal, held October 10–12, 2025 in Butwal, Nepal." />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://daydream.butwalhacks.com/map" />
+	<meta name="twitter:title" content="Daydream Game Jams Around the World | Butwal Hacks" />
+	<meta name="twitter:description" content="Daydream is the Hack Club game jam for teens, held in about 100 cities. See how it works and find Daydream Butwal, held October 10–12, 2025 in Butwal, Nepal." />
 </svelte:head>
 
 <!-- Mouse trailer SVGs -->
@@ -314,7 +322,45 @@
 	<!-- Individual path segments will be added here dynamically -->
 </svg>
 
-<div bind:this={mapContainer} class="w-full h-screen"></div>
+<div bind:this={mapContainer} class="w-full h-[70vh]" aria-label="Map"></div>
+
+<main class="max-w-3xl mx-auto px-6 py-12 text-[#335969] font-sans space-y-6">
+	<h1 class="text-4xl font-serif">Daydream game jams around the world</h1>
+	<p class="text-lg leading-relaxed">
+		Daydream is Hack Club’s game jam for teenagers. It ran in about 100 cities at the same time, and each city’s event was organized locally by a team of students. Every Daydream followed the same idea: get together with other teens, learn some game development, and ship a game that anyone can play online.
+	</p>
+
+	<h2 class="text-2xl font-serif">Daydream Butwal</h2>
+	<p class="leading-relaxed">
+		The Butwal edition was organized by Butwal Hacks and held on <strong>October 10–12, 2025</strong> at <strong>Arambha Resort, Butwal, Nepal</strong>. It was free for high-school and upper-middle-school students of every skill level, with food, swag and workshops included. The event has now ended. Thank you to everyone who came!
+	</p>
+	<p class="leading-relaxed">
+		See the <a href="/event-map" class="underline text-[#4477A3] hover:text-[#335969]">Daydream Butwal venue page</a> for the location and directions, or go back to the <a href="/" class="underline text-[#4477A3] hover:text-[#335969]">Daydream Butwal home page</a>.
+	</p>
+
+	<h2 class="text-2xl font-serif">How a Daydream works</h2>
+	<ol class="list-decimal pl-6 space-y-2 leading-relaxed">
+		<li>Sign up for the Daydream in your city.</li>
+		<li>Attend a workshop and learn about game development. Workshops ran before and during the event, on Slack and in person, and used Godot.</li>
+		<li>Find a team of other teenagers at the event.</li>
+		<li>Start building your game. No experience is needed.</li>
+		<li>Share what you made with the world. Every game has to be published on itch.io so other participants can play it.</li>
+	</ol>
+	<p class="leading-relaxed">
+		Any kind of game is welcome, from platformers and clicker games to visual novels, as long as it runs online on itch.io.
+	</p>
+
+	<h2 class="text-2xl font-serif">Need inspiration?</h2>
+	<p class="leading-relaxed">
+		These games from past Hack Club hackathons were shared with Daydream participants as examples of what a small team can ship in a weekend: <em>Remedy Renemy</em> by Tongyu and Kai Ling, <em>Not an Idle</em> by Armand, and <em>SPEEDTICKERS</em> by Agustin.
+	</p>
+
+	<h2 class="text-2xl font-serif">Run a Daydream in your city</h2>
+	<p class="leading-relaxed">
+		Want to organize one? Read the <a href="/guide" class="underline text-[#4477A3] hover:text-[#335969]">Daydream organizer guide</a>, which covers the website, venue, sponsors, outreach, logistics and the day itself. You can also contact Hack Club at <a href="mailto:daydream@hackclub.com" class="underline text-[#4477A3] hover:text-[#335969]">daydream@hackclub.com</a> or join the #daydream channel on the <a href="https://hackclub.com/slack" class="underline text-[#4477A3] hover:text-[#335969]">Hack Club Slack</a>. Other cities are listed at <a href="https://daydream.hackclub.com" class="underline text-[#4477A3] hover:text-[#335969]">daydream.hackclub.com</a>.
+	</p>
+</main>
+
 
 <style>
 	:global(body) {

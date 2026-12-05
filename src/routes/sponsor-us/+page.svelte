@@ -1,6 +1,22 @@
 <script lang="ts">
 // No dynamic logic needed for this static sponsorship table
+const pageTitle = 'Sponsor Daydream Butwal: Tiers and Perks | Butwal Hacks';
+const pageDescription =
+  'Sponsorship tiers for Daydream Butwal, a free game jam for high schoolers held October 10–12, 2025 at Arambha Resort in Butwal, Nepal, with perks for each tier.';
+const pageUrl = 'https://daydream.butwalhacks.com/sponsor-us';
 </script>
+
+<svelte:head>
+  <title>{pageTitle}</title>
+  <meta name="description" content={pageDescription} />
+  <link rel="canonical" href={pageUrl} />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={pageDescription} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={pageUrl} />
+  <meta name="twitter:title" content={pageTitle} />
+  <meta name="twitter:description" content={pageDescription} />
+</svelte:head>
 
 <section class="relative max-w-5xl mx-auto py-20 px-4">
   <!-- Decorative background elements -->
@@ -26,6 +42,16 @@
         </p>
         <p class="text-sm leading-relaxed bg-gradient-to-r from-[#FCEFC5] via-[#FFD6E8] to-[#CCF4FD] px-4 py-3 rounded-lg font-medium shadow-inner">
           Since we’re a 501(c)(3) nonprofit fiscally sponsored by The Hack Foundation (EIN: 81-2908499), your contributions may be fully tax-deductible.
+        </p>
+      </div>
+
+      <div class="mb-10 max-w-3xl mx-auto bg-white/70 backdrop-blur rounded-xl border border-[#ffffff]/60 shadow p-6 space-y-4 text-[#335969]">
+        <h2 class="text-2xl font-serif">About Daydream Butwal</h2>
+        <p class="text-base leading-relaxed">
+          Daydream Butwal was a game jam for high schoolers, organized by Butwal Hacks as part of Daydream, Hack Club’s game jam held in cities around the world. It took place on October 10–12, 2025 at Arambha Resort in Butwal, Nepal. Teens of every skill level teamed up, joined workshops, and built games that they published on itch.io for everyone to play. Entry was free for participants, with food, swag and workshops included.
+        </p>
+        <p class="text-base leading-relaxed">
+          Sponsors are what make a free event like this possible. Your support covers things like food, merch and prizes, and helps students who have never written a line of code ship their first game.
         </p>
       </div>
 
@@ -180,6 +206,25 @@
             </tr>
           </tbody>
         </table>
+      </div>
+
+
+      <div class="mt-10 max-w-3xl mx-auto bg-white/70 backdrop-blur rounded-xl border border-[#ffffff]/60 shadow p-6 space-y-4 text-[#335969]">
+        <h2 class="text-2xl font-serif">What each tier includes</h2>
+        <p class="text-base leading-relaxed">The same perks as the table above, tier by tier:</p>
+        <ul class="list-disc pl-6 space-y-2 text-base leading-relaxed">
+          <li><strong>Title Sponsor (60k):</strong> every perk on the list: send swag, your logo on the website and promotional material, an educational workshop, mentors, an opening ceremony shoutout, an opening speech, branded event merch, and a titled mention on the site and in promotions.</li>
+          <li><strong>Platinum Sponsor (40k):</strong> everything in the Title tier except the opening speech.</li>
+          <li><strong>Gold Sponsor (30k):</strong> send swag, logo on the website and promotional material, an educational workshop, mentors, and an opening ceremony shoutout.</li>
+          <li><strong>Silver Sponsor (20k):</strong> send swag, logo on the website and promotional material, mentors, and an opening ceremony shoutout.</li>
+          <li><strong>Bronze Sponsor (10k):</strong> logo on the website and promotional material, and an opening ceremony shoutout.</li>
+          <li><strong>IT Community Partner (15k):</strong> send swag, logo on the website and promotional material, an educational workshop, and an opening ceremony shoutout.</li>
+          <li><strong>Supporting, Food &amp; Refreshment, ISP and Wallet Partners (15k each):</strong> send swag, logo on the website and promotional material, and an opening ceremony shoutout.</li>
+        </ul>
+        <h2 class="text-2xl font-serif pt-2">Other ways to help</h2>
+        <p class="text-base leading-relaxed">
+          Not every partnership has to be cash. Donating food, swag, internet access or prizes, or sending mentors to help teams with game development, all make a real difference on the day. Jukebox, for example, supported Daydream Butwal as our sticker partner. If you have an idea that is not on the list, email <a href="mailto:daydream@butwalhacks.com" class="underline">daydream@butwalhacks.com</a> and we will work out a package that fits.
+        </p>
       </div>
 
       <div class="mt-12 text-center">
