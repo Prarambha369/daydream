@@ -40,9 +40,6 @@ const pageUrl = 'https://daydream.butwalhacks.com/sponsor-us';
         <p class="text-base leading-relaxed">
           Thank you to everyone who supported Daydream Butwal! The packages below show how sponsorship worked for this event. If you would like to support a future Butwal Hacks event, get in touch and we can discuss what fits.
         </p>
-        <p class="text-sm leading-relaxed bg-gradient-to-r from-[#FCEFC5] via-[#FFD6E8] to-[#CCF4FD] px-4 py-3 rounded-lg font-medium shadow-inner">
-          Since we’re a 501(c)(3) nonprofit fiscally sponsored by The Hack Foundation (EIN: 81-2908499), your contributions may be fully tax-deductible.
-        </p>
       </div>
 
       <div class="mb-10 max-w-3xl mx-auto bg-white/70 backdrop-blur rounded-xl border border-[#ffffff]/60 shadow p-6 space-y-4 text-[#335969]">
