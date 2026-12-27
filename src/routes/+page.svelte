@@ -5,7 +5,6 @@
 	const eventAddress = "";
 
 	//const directionsURL = "https://www.google.com/maps/search/1600+pennsylvania+avenue+washington+dc/"
-	const contactLink = "mailto:daydream@butwalhacks.com"
 	
 	// Sponsors Configuration
 	const sponsorsEnabled = true;
@@ -52,240 +51,7 @@
 	HackClub Butwal
   Gaze Hacks`.split("\n")
 
-	function createSmoothPath(points: Array<{ x: number; y: number }>) {
-		if (points.length < 2) return "";
-		
-		// Create smooth curves that flow horizontally through points
-		const tension = 1.2; // Increased control point distance for smoother curves
-		
-		// Configurable angles for each point (in degrees)
-		// 0 = horizontal, positive = upward slope, negative = downward slope
-		const pointAngles = [0, 0, -10, -10, -10, 0, 0]; // Point 0: center, Point 0.5: left curve, Points 1-4: cards, Point 5: final card
-		
-		// Generate control points for smooth curves
-		const controlPoints = [];
-		
-		for (let i = 0; i < points.length; i++) {
-			let cp1, cp2;
-			const angleRadians = (pointAngles[i] || 0) * Math.PI / 180; // Convert to radians
-			
-			if (i === 0) {
-				// First point - start flowing at specified angle
-				const next = points[i + 1];
-				const distance = Math.sqrt(Math.pow(next.x - points[i].x, 2) + Math.pow(next.y - points[i].y, 2));
-				
-				// Start at specified angle - extend further
-				const controlDistance = distance * tension * 0.8;
-				
-				cp1 = { x: points[i].x, y: points[i].y };
-				cp2 = { 
-					x: points[i].x + Math.cos(angleRadians) * controlDistance, 
-					y: points[i].y + Math.sin(angleRadians) * controlDistance
-				};
-			} else if (i === points.length - 1) {
-				// Last point - simple straight-down vertical approach
-				const prev = points[i - 1];
-				const distance = Math.sqrt(Math.pow(points[i].x - prev.x, 2) + Math.pow(points[i].y - prev.y, 2));
-				
-				// Create a simple curve that transitions smoothly to vertical
-				const controlDistance = distance * tension * 0.4; // Reduced for simpler curve
-				
-				// First control point - minimal horizontal extension from previous point
-				cp1 = { 
-					x: prev.x + (points[i].x - prev.x) * 0.7, // Move most of the way horizontally
-					y: prev.y + (points[i].y - prev.y) * 0.3   // Move only slightly vertically
-				};
-				
-				// Second control point - directly above target for straight-down approach
-				cp2 = { 
-					x: points[i].x, // Directly above the target point
-					y: points[i].y - controlDistance * 0.5 // Close approach from above
-				};
-			} else {
-				// Middle points - flow at specified angle through the point
-				const prev = points[i - 1];
-				const next = points[i + 1];
-				
-				// Calculate distances for proportional control
-				const prevDistance = Math.sqrt(Math.pow(points[i].x - prev.x, 2) + Math.pow(points[i].y - prev.y, 2));
-				const nextDistance = Math.sqrt(Math.pow(next.x - points[i].x, 2) + Math.pow(next.y - points[i].y, 2));
-				
-				// Determine if we're going left-to-right or right-to-left based on position in sequence
-				const isEven = i % 2 === 0;
-				const flowDirection = isEven ? 1 : -1; // Even indices flow right, odd flow left
-				
-				// Control distances based on adjacent point distances - extend much further
-				const leftControlDistance = prevDistance * tension * 0.7;
-				const rightControlDistance = nextDistance * tension * 0.7;
-				
-				if (flowDirection > 0) {
-					// Flowing left to right at specified angle
-					cp1 = { 
-						x: points[i].x - Math.cos(angleRadians) * leftControlDistance, 
-						y: points[i].y - Math.sin(angleRadians) * leftControlDistance
-					};
-					cp2 = { 
-						x: points[i].x + Math.cos(angleRadians) * rightControlDistance, 
-						y: points[i].y + Math.sin(angleRadians) * rightControlDistance
-					};
-				} else {
-					// Flowing right to left at specified angle (flip direction)
-					cp1 = { 
-						x: points[i].x + Math.cos(angleRadians) * leftControlDistance, 
-						y: points[i].y + Math.sin(angleRadians) * leftControlDistance
-					};
-					cp2 = { 
-						x: points[i].x - Math.cos(angleRadians) * rightControlDistance, 
-						y: points[i].y - Math.sin(angleRadians) * rightControlDistance
-					};
-				}
-			}
-			
-			controlPoints.push({ cp1, cp2 });
-		}
-		
-		// Build the smooth path
-		let path = `M ${points[0].x} ${points[0].y}`;
-		
-		for (let i = 1; i < points.length; i++) {
-			const prevControls = controlPoints[i - 1];
-			const currControls = controlPoints[i];
-			
-			path += ` C ${prevControls.cp2.x} ${prevControls.cp2.y}, ${currControls.cp1.x} ${currControls.cp1.y}, ${points[i].x} ${points[i].y}`;
-		}
-		
-		return path;
-	}
-
-	function getPointAlongPath(points: Array<{ x: number; y: number }>, percentage: number) {
-		if (points.length < 2) return { x: 0, y: 0, angle: 0 };
-		
-		// Generate the same control points as the path
-		const tension = 1.2;
-		const pointAngles = [0, 0, -10, -10, -10, 0, 0];
-		const controlPoints = [];
-		
-		for (let i = 0; i < points.length; i++) {
-			let cp1, cp2;
-			const angleRadians = (pointAngles[i] || 0) * Math.PI / 180;
-			
-			if (i === 0) {
-				const next = points[i + 1];
-				const distance = Math.sqrt(Math.pow(next.x - points[i].x, 2) + Math.pow(next.y - points[i].y, 2));
-				const controlDistance = distance * tension * 0.8;
-				
-				cp1 = { x: points[i].x, y: points[i].y };
-				cp2 = { 
-					x: points[i].x + Math.cos(angleRadians) * controlDistance, 
-					y: points[i].y + Math.sin(angleRadians) * controlDistance
-				};
-			} else if (i === points.length - 1) {
-				const prev = points[i - 1];
-				const distance = Math.sqrt(Math.pow(points[i].x - prev.x, 2) + Math.pow(points[i].y - prev.y, 2));
-				const controlDistance = distance * tension * 0.4;
-				
-				cp1 = { 
-					x: prev.x + (points[i].x - prev.x) * 0.7, 
-					y: prev.y + (points[i].y - prev.y) * 0.3
-				};
-				
-				cp2 = { 
-					x: points[i].x, 
-					y: points[i].y - controlDistance * 0.5
-				};
-			} else {
-				const prev = points[i - 1];
-				const next = points[i + 1];
-				
-				const prevDistance = Math.sqrt(Math.pow(points[i].x - prev.x, 2) + Math.pow(points[i].y - prev.y, 2));
-				const nextDistance = Math.sqrt(Math.pow(next.x - points[i].x, 2) + Math.pow(next.y - points[i].y, 2));
-				
-				const isEven = i % 2 === 0;
-				const flowDirection = isEven ? 1 : -1;
-				
-				const leftControlDistance = prevDistance * tension * 0.7;
-				const rightControlDistance = nextDistance * tension * 0.7;
-				
-				if (flowDirection > 0) {
-					cp1 = { 
-						x: points[i].x - Math.cos(angleRadians) * leftControlDistance, 
-						y: points[i].y - Math.sin(angleRadians) * leftControlDistance
-					};
-					cp2 = { 
-						x: points[i].x + Math.cos(angleRadians) * rightControlDistance, 
-						y: points[i].y + Math.sin(angleRadians) * rightControlDistance
-					};
-				} else {
-					cp1 = { 
-						x: points[i].x + Math.cos(angleRadians) * leftControlDistance, 
-						y: points[i].y + Math.sin(angleRadians) * leftControlDistance
-					};
-					cp2 = { 
-						x: points[i].x - Math.cos(angleRadians) * rightControlDistance, 
-						y: points[i].y - Math.sin(angleRadians) * rightControlDistance
-					};
-				}
-			}
-			
-			controlPoints.push({ cp1, cp2 });
-		}
-		
-		// Calculate which segment and position within that segment
-		const segmentCount = points.length - 1;
-		const segmentPercentage = percentage * segmentCount;
-		const segmentIndex = Math.floor(segmentPercentage);
-		const t = segmentPercentage - segmentIndex;
-		
-		// Clamp to valid range
-		const clampedIndex = Math.min(segmentIndex, segmentCount - 1);
-		const clampedT = clampedIndex === segmentIndex ? t : 1;
-		
-		// Get the Bézier curve points for this segment
-		const p0 = points[clampedIndex];
-		const p1 = controlPoints[clampedIndex].cp2;
-		const p2 = controlPoints[clampedIndex + 1].cp1;
-		const p3 = points[clampedIndex + 1];
-		
-		// Calculate position on cubic Bézier curve
-		const x = Math.pow(1 - clampedT, 3) * p0.x + 
-				  3 * Math.pow(1 - clampedT, 2) * clampedT * p1.x + 
-				  3 * (1 - clampedT) * Math.pow(clampedT, 2) * p2.x + 
-				  Math.pow(clampedT, 3) * p3.x;
-		
-		const y = Math.pow(1 - clampedT, 3) * p0.y + 
-				  3 * Math.pow(1 - clampedT, 2) * clampedT * p1.y + 
-				  3 * (1 - clampedT) * Math.pow(clampedT, 2) * p2.y + 
-				  Math.pow(clampedT, 3) * p3.y;
-		
-		// Calculate tangent for rotation
-		const dx = 3 * Math.pow(1 - clampedT, 2) * (p1.x - p0.x) + 
-				   6 * (1 - clampedT) * clampedT * (p2.x - p1.x) + 
-				   3 * Math.pow(clampedT, 2) * (p3.x - p2.x);
-		
-		const dy = 3 * Math.pow(1 - clampedT, 2) * (p1.y - p0.y) + 
-				   6 * (1 - clampedT) * clampedT * (p2.y - p1.y) + 
-				   3 * Math.pow(clampedT, 2) * (p3.y - p2.y);
-		
-		let angle = Math.atan2(dy, dx) * 180 / Math.PI;
-		
-		// Keep the plane oriented to follow the curve naturally
-		// Allow flipping but ensure it's always pointing in the direction of travel
-		
-		return { x, y, angle };
-	}
-
-
-
-
 	let showVideoPopup = false;
-	
-	// Dice functionality state
-	let showDice = false;
-	let diceNumbers = [1, 1, 1]; // Default dice values
-	let showDone = false;
-	let isRolling = false;
-	let ideaText = "";
-	let isTyping = false;
 	
 	// Generate ticker text from cities array (constant)
 	const tickerText = cities.join(" • ");
@@ -314,158 +80,14 @@
 	}
 
 
-
-	async function typeText(text: string) {
-		isTyping = true;
-		ideaText = "";
-		
-		for (let i = 0; i <= text.length; i++) {
-			ideaText = text.slice(0, i);
-			await new Promise(resolve => setTimeout(resolve, 20));
-		}
-		
-		isTyping = false;
-	}
-
-	async function fetchIdea(): Promise<string> {
-		let attempt = 0;
-		const maxAttempts = 5;
-		
-		while (attempt < maxAttempts) {
-			try {
-				const response = await fetch('/api/idea', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-					}
-				});
-				
-				if (!response.ok) {
-					if (response.status === 500) {
-						throw new Error(`Server error: ${response.status}`);
-					} else {
-						// Don't retry on non-500 errors
-						return "How about a game where you collect magical crystals to save a mysterious floating world?";
-					}
-				}
-				
-				const data = await response.json();
-				return data.idea;
-			} catch (error) {
-				attempt++;
-				console.warn(`Attempt ${attempt} failed:`, error);
-				
-				if (attempt >= maxAttempts) {
-					return "How about a game where you collect magical crystals to save a mysterious floating world?";
-				}
-				
-				// Wait before retrying
-				await new Promise(resolve => setTimeout(resolve, 1000));
-			}
-		}
-		
-		return "How about a game where you collect magical crystals to save a mysterious floating world?";
-	}
-
-	async function dreamIdea() {
-		if (isRolling) return;
-		
-		isRolling = true;
-		showDone = false;
-		showDice = true;
-		ideaText = "";
-		
-		const startTime = Date.now();
-		const minDuration = 1000;
-		let fetchComplete = false;
-		let fetchResult: string = "";
-		
-		// Start fetch and dice animation concurrently
-		const fetchPromise = fetchIdea().then(result => {
-			fetchResult = result;
-			fetchComplete = true;
-			return result;
-		});
-		
-		// Dice animation loop
-		const dicePromise = (async () => {
-			while (true) {
-				const elapsed = Date.now() - startTime;
-				
-				// Stop if both minimum time has passed AND fetch is complete
-				if (elapsed >= minDuration && fetchComplete) {
-					break;
-				}
-				
-				diceNumbers = [
-					Math.floor(Math.random() * 6) + 1,
-					Math.floor(Math.random() * 6) + 1,
-					Math.floor(Math.random() * 6) + 1
-				];
-				
-				await new Promise(resolve => setTimeout(resolve, 100));
-			}
-		})();
-		
-		// Wait for both to complete
-		await Promise.all([fetchPromise, dicePromise]);
-		
-		showDone = false;
-		showDice = false;
-		isRolling = false;
-		
-		// Start typing animation with the fetched idea
-		await typeText(fetchResult);
-	}
-
-	function setupPlaneAnimation() {
-		const container = document.getElementById("islands-container");
-		const airplane = document.getElementById("paper-airplane");
-		
-		if (!container || !airplane) return;
-		
-		// Create an object to animate progress
-		const planeProgress = { value: 0 };
-		
-		// Get points for path calculation
-		const getPoints = () => {
-			const containerRect = container.getBoundingClientRect();
-			const points: Array<{ x: number; y: number }> = [];
-			const pointIds = ["0", "0.5", "1", "2", "3", "4", "5"];
-			pointIds.forEach(id => {
-				const element = document.querySelector(`[data-point="${id}"]`);
-				if (element) {
-					const rect = element.getBoundingClientRect();
-					points.push({
-						x: rect.left + rect.width / 2 - containerRect.left,
-						y: rect.top + rect.height / 2 - containerRect.top
-					});
-				}
-			});
-			return points;
-		};
-
-		// Update function that gets called as progress changes
-		const updatePlanePosition = () => {
-			const points = getPoints();
-			if (points.length > 0) {
-				const airplanePos = getPointAlongPath(points, planeProgress.value);
-				
-				gsap.set(airplane, {
-					left: `${airplanePos.x}px`,
-					top: `${airplanePos.y}px`,
-					rotation: airplanePos.angle,
-					scaleY: Math.abs(airplanePos.angle) > 90 ? -1 : 1,
-					transformOrigin: "center center",
-					transform: `translate(-50%, calc(-50% - 0.5rem))`
-				});
-			}
-		};
-
-		// (Path drawing removed; previously referenced undefined variables)
-	}
+	// The page is built once, so the visitor's clock decides whether the next event is still ahead.
+	let showNext = false;
 
 	onMount(() => {
+		const checkNext = () => { showNext = Date.now() < Date.parse("2027-01-18T00:00:00+05:45"); };
+		checkNext();
+		const nextTimer = setInterval(checkNext, 60_000);
+
 		console.log('User city:', data.userCity);
 		
 		// Register GSAP plugins
@@ -531,11 +153,6 @@
 			});
 		}
 		
-		// Initialize plane animation after layout
-		setTimeout(() => {
-			setupPlaneAnimation();
-		}, 100);
-		
 		// Update on resize
 		const handleResize = () => {
 			ScrollTrigger.refresh();
@@ -549,6 +166,7 @@
 		
 		// Cleanup
 		return () => {
+			clearInterval(nextTimer);
 			window.removeEventListener("resize", handleResize);
 			ScrollTrigger.getAll().forEach(trigger => trigger.kill());
 		};
@@ -563,35 +181,6 @@
 	}
 	:global(html) {
 		overflow-x: hidden;
-	}
-	
-	/* Minimal scrollbar styling */
-	.idea-output-box::-webkit-scrollbar {
-		width: 8px;
-	}
-	
-	.idea-output-box::-webkit-scrollbar-track {
-		background: transparent;
-	}
-	
-	.idea-output-box::-webkit-scrollbar-thumb {
-		background-color: #d1e3ee;
-		border-radius: 0;
-		border: none;
-	}
-	
-	.idea-output-box::-webkit-scrollbar-thumb:hover {
-		background-color: #d1e3ee;
-	}
-	
-	.idea-output-box::-webkit-scrollbar-corner {
-		background: transparent;
-	}
-	
-	/* Firefox scrollbar styling */
-	.idea-output-box {
-		scrollbar-width: auto;
-		scrollbar-color: #d1e3ee transparent;
 	}
 </style>
 
@@ -612,23 +201,29 @@
 	<meta property="twitter:url" content={currentUrl} />
 	<meta property="twitter:title" content={pageTitle} />
 	<meta property="twitter:description" content={pageDescription} />
-	<meta property="twitter:creator" content="@hackclub" />
-	<meta property="twitter:site" content="@hackclub" />
+	<meta property="twitter:creator" content="@ButwalHacks" />
+	<meta property="twitter:site" content="@ButwalHacks" />
 	
 	<!-- Additional SEO -->
 	<meta name="robots" content="index, follow" />
-	<meta name="author" content="Hack Club" />
+	<meta name="author" content="Butwal Hacks" />
 	<link rel="canonical" href={currentUrl} />
 	
 	<!-- Analytics -->
 	<script defer data-domain="daydream.butwalhacks.com" src="https://plausible.io/js/script.js"></script>
 </svelte:head>
 
+{#if showNext}
+	<p class="absolute inset-x-0 top-0 z-50 bg-[#335969] px-4 py-2 text-center font-sans text-sm font-semibold text-white max-sm:text-xs">
+		Next: CyberUtsav Lumbini, 15 to 17 January.
+		<a href="https://cyberutsavlumbini.butwalhacks.com" class="underline underline-offset-4">Register free.</a>
+	</p>
+{/if}
 
-<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
+<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
 
 <div class="flex flex-col items-center justify-center h-screen text-center bg-gradient-to-b from-[#CCF4FD] to-[#B8D9F8] bg-blend-overlay relative">
-	<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-30 pointer-events-none"></div>
+	<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-30 pointer-events-none"></div>
 
 	<!-- Cloudy Background -->
 	<div class="cloudy-bg-parallax absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[80vh] bg-[url(/cloudy-bg.png)] opacity-30 bg-cover bg-no-repeat bg-top pointer-events-none"></div>
@@ -638,11 +233,11 @@
 	<Ticker {tickerText} />
 	
 	<!-- brush texture clipped to back buildings -->
-	<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat pointer-events-none opacity-100 lg:-translate-y-15 bg-center mix-blend-overlay" style="mask-image: url('/buildings-back.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: center top; -webkit-mask-image: url('/buildings-back.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center top;"></div>
+	<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat pointer-events-none opacity-100 lg:-translate-y-15 bg-center mix-blend-overlay" style="mask-image: url('/buildings-back.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: center top; -webkit-mask-image: url('/buildings-back.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center top;"></div>
 	
 	<div class="buildings-front-parallax absolute top-0 left-0 w-full h-full bg-[url(/buildings-front.png)] bg-no-repeat bg-contain pointer-events-none lg:-translate-y-15"></div>
 	<!-- brush texture clipped to front buildings -->
-	<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat pointer-events-none opacity-100 lg:-translate-y-15 bg-center mix-blend-overlay" style="mask-image: url('/buildings-front.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: center top; -webkit-mask-image: url('/buildings-front.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center top;"></div>
+	<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat pointer-events-none opacity-100 lg:-translate-y-15 bg-center mix-blend-overlay" style="mask-image: url('/buildings-front.png'); mask-size: contain; mask-repeat: no-repeat; mask-position: center top; -webkit-mask-image: url('/buildings-front.png'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center top;"></div>
 	<div class="hero-ui-parallax flex flex-col items-center justify-center text-center relative z-5 -translate-y-2">
 		<div class="inline-block relative">
 			<div class="h-12"></div> 
@@ -706,13 +301,13 @@
 
 
 	<img src="/clouds-top-middle-bg.svg" alt="" class="absolute left-5/12 -translate-x-1/2 w-7/12 -bottom-24">
-	<div class="absolute left-5/12 -translate-x-1/2 w-7/12 -bottom-24 bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none h-full" style="mask-image: url('/clouds-top-middle-bg.svg'); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-image: url('/clouds-top-middle-bg.svg'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;"></div>
+	<div class="absolute left-5/12 -translate-x-1/2 w-7/12 -bottom-24 bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none h-full" style="mask-image: url('/clouds-top-middle-bg.svg'); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-image: url('/clouds-top-middle-bg.svg'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;"></div>
 	
 	<img src="/clouds-top-right-bg.svg" alt="" class="absolute right-0 w-1/2 -bottom-12 translate-y-1/2">
-	<div class="absolute right-0 w-1/2 -bottom-12 translate-y-1/2 bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none h-full" style="mask-image: url('/clouds-top-right-bg.svg'); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-image: url('/clouds-top-right-bg.svg'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;"></div>
+	<div class="absolute right-0 w-1/2 -bottom-12 translate-y-1/2 bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none h-full" style="mask-image: url('/clouds-top-right-bg.svg'); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-image: url('/clouds-top-right-bg.svg'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;"></div>
 	
 	<img src="/clouds-top-left-bg.svg" alt="" class="absolute left-0 w-3/12 -bottom-12  translate-y-1/2">
-	<div class="absolute left-0 w-3/12 -bottom-12 translate-y-1/2 bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none h-full" style="mask-image: url('/clouds-top-left-bg.svg'); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-image: url('/clouds-top-left-bg.svg'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;"></div>
+	<div class="absolute left-0 w-3/12 -bottom-12 translate-y-1/2 bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none h-full" style="mask-image: url('/clouds-top-left-bg.svg'); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-image: url('/clouds-top-left-bg.svg'); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;"></div>
 	
 	<img src="/clouds-top-middle.png" alt="" class="absolute left-5/12 -translate-x-1/2 w-7/12 -bottom-24 z-20 pointer-events-none">
 	<img src="/clouds-top-right.png" alt="" class="absolute right-0 w-1/2 -bottom-12 translate-y-1/2 z-20 pointer-events-none">
@@ -744,24 +339,20 @@
 <div class="w-full relative flex items-start justify-center">
 	<!-- background -->
 	<div class="absolute top-0 left-0 w-full h-full -z-50 bg-[#FCEFC5]"></div>
-	<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-30 pointer-events-none -z-40"></div>
+	<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-30 pointer-events-none -z-40"></div>
 	
 	<div class="relative max-w-4xl mx-auto h-full flex items-start pt-24 max-sm:pt-40 px-8 max-sm:px-2">
-		<div class="relative z-20 px-20 pt-20 pb-52 rounded-lg mb-0 max-sm:px-18" style="background-image: url('/letter-top.png'), linear-gradient(to bottom, #FCEFC5 100px, transparent 100px), url('/letter-loop.png'); background-size: 100% auto, 100% auto, 100% auto; background-repeat: no-repeat, no-repeat, no-repeat; background-position: top, top, top; background-attachment: local, local, local;">
+		<div class="relative z-20 px-20 pt-20 pb-52 rounded-lg mb-0 max-sm:px-18" style="background: url('/letter-top.png') top / 100% 100% no-repeat;">
 			<div class="absolute bottom-0 left-0 w-full h-24 z-10 pointer-events-none bg-[url('/clouds-loop.png')] bg-repeat-x bg-bottom bg-contain"></div>
-			<h2 class="text-5xl font-serif italic text-[#8B4513] mb-10 relative">
-				Dear Hackers, Musicians, and Artist,
+			<h2 class="text-5xl max-sm:text-3xl font-serif italic text-[#8B4513] mb-10 relative">
+				Dear hackers, musicians and artists,
 				<img src="/underline.svg" alt="" class="absolute left-0 -bottom-3 w-64 h-auto opacity-70">
 			</h2>
 			
 			<div class="text-[#8B4513] font-serif text-xl leading-relaxed space-y-8">
-				<p>Welcome to Hack Club's latest adventure! This fall, we’re calling all Hack Clubbers, club leaders, and creative coders to join Daydream—the world’s biggest Game Jam, shipping simultaneously in 100 cities.</p>
+				<p>Thank you for coming to Daydream Butwal. From October 10 to 12, 2025, you teamed up at Arambha Resort, joined workshops, and built games for everyone to play.</p>
 
-				<p class="font-bold text-2xl">Hack Clubbers everywhere: it’s time to ship your game this fall.</p>
-
-				<p>Never shipped a game before? No worries—our workshops (both on Slack and IRL) will help you go from Sprig to demo day. Whether you’re a club captain, a first-time hacker, or a Zach meme connoisseur, you’ll find your crew here.</p>
-
-				<p>This fall, join us to learn new skills, ship something you’re proud of, collect stickers, earn streaks, and make lifelong friends on this epic Hack Club journey.</p>
+				<p>See what we do next at <a href="https://www.butwalhacks.com" class="underline underline-offset-4">butwalhacks.com</a>.</p>
 
 				<p class="mb-2">With love & high fives,</p>
 
@@ -788,12 +379,12 @@
 					Sponsors
 				</h2>
 				
-				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
+				<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
 			</div>
 			
 			<div class="relative bg-gradient-to-b from-[#CCF4FD] to-[#AECDF6] px-8 pt-8 pb-16">
 			
-				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
+				<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
 				
 				<div class="relative z-10 min-h-40 space-y-12">
 					{#each sponsorTiers as tier}
@@ -816,12 +407,6 @@
 							Big shoutout to Jukebox for our <a href="https://www.jukeboxprint.com/custom-stickers" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">custom stickers</a> at the Hackathon!
 						</p>
 					</div>
-					{#if contactLink}
-						<div class="mt-8 text-center">
-							<p class="text-lg text-[#335969]">Want to sponsor Daydream {eventName}? <a href={contactLink} class="underline hover:text-[#477783] transition-colors">Get in touch</a></p>
-							<p class="text-sm mt-4">See full sponsorship tiers: <a href="/sponsor-us" class="text-blue-700 underline hover:text-pink-600 transition-colors">/sponsor-us</a></p>
-						</div>
-					{/if}
 				</div>
 			</div>
 			<div 
@@ -861,10 +446,10 @@
 				<h2 class="text-4xl font-serif text-[#F0F0FF] text-center">
 					Venue
 				</h2>
-				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
+				<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
 			</div>
 			<div class="relative bg-gradient-to-b from-[#CCF4FD] to-[#AECDF6] px-8 pt-8 pb-16">
-				<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
+				<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
 				<div class="relative z-10 min-h-40 flex flex-col items-center justify-center">
 					<img src="/map-flag.png" alt="Venue Map" class="w-20 h-20 object-contain mb-4" />
 					<h3 class="text-2xl font-bold text-center mb-2 text-[#335969]">Arambha Resort</h3> 
@@ -901,101 +486,23 @@
 	</div>
 </div>
 
-<!-- Gamejam Text Section -->
-<div class="w-full bg-[#FCEFC5] flex justify-center py-16 relative overflow-hidden max-h-[400px]">
-	<!-- Cloud backdrop for gamejam text -->
-	<div class="absolute inset-0 w-full h-full pointer-events-none z-1">	
-		<img src="/cloud-cover-1.png" alt="" class="w-full h-full object-cover">
-				<div class="absolute top-1/2 left-1/2 w-1 h-1 -translate-x-1/2 -translate-y-1/2" data-point="0"></div>
-		<div class="absolute top-1/2 left-1/4 w-1 h-1 -translate-x-1/2 -translate-y-1/2" data-point="0.5"></div>
-	</div>
-	
-	<div class="relative w-10/12 h-auto object-contain cursor-text flex flex-row max-lg:flex-wrap md:translate-y-0 max-lg:translate-y-1/5 items-center justify-center align-middle max-w-5xl z-50">
-		<img src="gamejam-1-alt.png" alt="Here's How You Win a" class="flex-shrink min-w-0 object-contain">
-		<img src="gamejam-2.png" alt="Game Jam" class="flex-shrink min-w-0 object-contain">
-	</div>
-</div>
-
-<div class="flex flex-row flex-wrap w-full h-auto bg-gradient-to-b from-[#FCEFC5] to-[#FEC1CF] px-36 max-md:px-8 pb-50 max-sm:pb-24 relative" id="islands-container">
+<div class="w-full bg-gradient-to-b from-[#FCEFC5] to-[#FEC1CF] px-36 max-md:px-8 pt-32 pb-50 max-sm:pb-24 relative">
 
 	<img src="/clouds-left-2.png" alt="" class="absolute left-0 w-3/12 top-12 pointer-events-none">
 	<img src="/clouds-left-3.png" alt="" class="absolute left-0 w-2/12 bottom-32 pointer-events-none">
 	<img src="/clouds-right-2.png" alt="" class="absolute right-0 w-3/12 bottom-0 pointer-events-none">
 
-	<!-- SVG Path Overlay -->
-	<svg class="absolute inset-0 w-full h-full pointer-events-none z-0" id="path-svg">
-		<path id="dotted-path" stroke="rgba(255,255,255,0.5)" stroke-width="3" fill="none" stroke-dasharray="8,8" opacity="0.7"></path>
-	</svg>
-
-	<img src="paper-airplane.png" alt="Paper airplane" class="h-16 absolute" id="paper-airplane">
-
-	<div class="flex flex-col items-center w-max basis-1/2 max-md:basis-full max-md:w-full z-10">
-		<div class="relative translate-y-8 max-md:translate-y-4 z-30">
-			<img src="/letter-1-front.png" alt="" class="object-contain absolute -bottom-16 -left-13 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:0.7s] z-20">
-			<img src="/letter-1-back.png" alt="" class="object-contain absolute -bottom-16 -left-13 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:0.7s] z-10">
-			<div class="relative w-72 h-40 max-md:w-80 animate-hover ![--hover:-0.15rem] ![animation-delay:1.7s] z-20" data-point="1">
-				<img src="paper1.png" alt="" class="w-full h-full object-contain">
-				<div class="absolute inset-0 justify-center text-center p-6 text-xl font-serif max-md:text-lg text-[#8B4513] inline-block content-center">
-					<span class="font-sans text-[#E472AB] font-bold text-[1.3rem] mr-1">#1:</span> Sign up for Daydream {eventName}
-				</div>
-			</div>
-		</div>
-		<img src="/island-1.png" alt="" class="w-72 h-72 object-contain max-md:w-64 max-md:h-64 animate-hover ![--hover:-0.25rem] ![animation-delay:0.8s] z-0">
-	</div>
-
-	<div class="flex flex-col items-center w-max basis-1/2 max-md:basis-full max-md:w-full translate-y-24 max-md:translate-y-8 z-10">
-		<div class="relative translate-y-24 max-md:translate-y-4 z-30">
-			<img src="/letter-2-front.png" alt="" class="object-contain absolute -bottom-16 -right-13 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:1.1s] z-20">
-			<img src="/letter-2-back.png" alt="" class="object-contain absolute -bottom-16 -right-13 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:1.1s] z-10">
-			<div class="relative w-72 h-40 max-md:w-80 animate-hover ![--hover:-0.15rem] ![animation-delay:0.3s] z-20" data-point="2">
-				<img src="paper2.png" alt="" class="w-full h-full object-contain">
-				<div class="absolute inset-0 justify-center text-center p-6 text-xl font-serif max-md:text-lg text-[#8B4513] inline-block content-center">
-					<span class="font-sans text-[#639DEB] font-bold text-[1.3rem] mr-1">#2:</span> Attend a workshop and learn about game development
-				</div>
-			</div>
-		</div>
-		<img src="/island-3.png" alt="" class="w-86 h-86 object-contain max-md:w-64 max-md:h-64 animate-hover ![--hover:-0.25rem] ![animation-delay:1.2s] z-0">
-	</div>
-	<div class="flex flex-col items-center w-max basis-1/2 max-md:basis-full max-md:w-full -translate-x-12 max-md:translate-x-0 max-md:translate-y-8 z-10">
-		<div class="relative translate-y-8 max-md:translate-y-4 z-30">
-			<img src="/letter-3-front.png" alt="" class="object-contain absolute -bottom-18 left-24 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:0.9s] z-20">
-			<img src="/letter-3-back.png" alt="" class="object-contain absolute -bottom-18 left-24 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:0.9s] z-10">
-			<div class="relative w-72 h-40 max-md:w-80 animate-hover ![--hover:-0.15rem] ![animation-delay:1.4s] z-20" data-point="3">
-				<img src="paper3.png" alt="" class="w-full h-full object-contain">
-				<div class="absolute inset-0 justify-center text-center p-6 text-xl font-serif max-md:text-lg text-[#8B4513] inline-block content-center">
-					<span class="font-sans text-[#AB68E2] font-bold text-[1.3rem] mr-1">#3:</span> Find a team of other teenagers at the event
-				</div>
-			</div>
-		</div>
-		<img src="/island-2.png" alt="" class="w-72 h-72 object-contain max-md:w-64 max-md:h-64 animate-hover ![--hover:-0.25rem] ![animation-delay:2.1s] z-0">
-	</div>
-		<div class="flex flex-col items-center w-max basis-1/2 max-md:basis-full max-md:w-full translate-y-30 max-md:translate-y-8 z-10">
-		<div class="relative translate-y-24 max-md:translate-y-4 z-30">
-			<img src="/letter-4-front.png" alt="" class="object-contain absolute -bottom-16 -right-13 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:1.6s] z-20">
-			<img src="/letter-4-back.png" alt="" class="object-contain absolute -bottom-16 -right-13 w-28 h-28 animate-hover ![--hover:-0.25rem] ![animation-delay:1.6s] z-10">
-			<div class="relative w-72 h-40 max-md:w-80 animate-hover ![--hover:-0.15rem] ![animation-delay:2.3s] z-20" data-point="4">
-				<img src="paper4.png" alt="" class="w-full h-full object-contain">
-				<div class="absolute inset-0 justify-center text-center p-6 text-xl font-serif max-md:text-lg text-[#8B4513] inline-block content-center">
-					<span class="font-sans text-[#F2993E] font-bold text-[1.3rem] mr-1">#4:</span> Start building your game - <em>no experience needed</em>
-				</div>
-			</div>
-		</div>
-		<img src="/island-4.png" alt="" class="w-88 h-88 object-contain max-md:w-64 max-md:h-64 animate-hover ![--hover:-0.25rem] ![animation-delay:0.5s] z-0">
-	</div>
-
-	<!-- Final Card -->
-	<div class="flex flex-col items-center w-full basis-full translate-y-40 max-md:translate-y-12 z-20">
-		<div class="relative">
-			<div class="bg-[url('/card-final.png')] bg-contain bg-no-repeat bg-center text-2xl font-serif pt-24 px-8 w-128 h-96 text-center max-md:w-80 max-md:h-80 max-md:text-xl max-md:pt-16 animate-hover ![--hover:-0.15rem] ![animation-delay:1.9s]" data-point="5">
-				<span class="font-sans text-[#F2CC32] font-bold text-[1.5rem] mr-1">#5:</span> Share what you made with the world!
-			</div>
-		</div>
+	<div class="relative z-10 mx-auto grid max-w-6xl grid-cols-4 gap-8 max-md:grid-cols-2">
+		<img src="/island-1.png" alt="" class="w-full animate-hover ![--hover:-0.25rem] ![animation-delay:0.8s]">
+		<img src="/island-3.png" alt="" class="w-full animate-hover ![--hover:-0.25rem] ![animation-delay:1.2s]">
+		<img src="/island-2.png" alt="" class="w-full animate-hover ![--hover:-0.25rem] ![animation-delay:2.1s]">
+		<img src="/island-4.png" alt="" class="w-full animate-hover ![--hover:-0.25rem] ![animation-delay:0.5s]">
 	</div>
 
 	<img src="/clouds-pink-left.png" alt="" class="absolute left-0 w-5/12 bottom-0 translate-y-32 z-50 pointer-events-none">
 	<img src="/clouds-pink-right.png" alt="" class="absolute right-0 w-5/12 bottom-0 translate-y-32 z-50 pointer-events-none">
 
-	<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none bg-position-[0_100vh]"></div>
+	<div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none bg-position-[0_100vh]"></div>
 </div>
 
 	
@@ -1063,158 +570,26 @@
 				
 				<div class="space-y-8 max-sm:space-y-4 relative z-10">
 					<h2 class="text-5xl md:text-6xl lg:text-7xl font-pixel leading-tight">
-						What will you <img src="/dream-pixel.png" alt="Dream?" class="h-[0.75em] font-serif italic [image-rendering:pixelated] inline align-middle -translate-y-1.5">
+						What did you <img src="/dream-pixel.png" alt="Dream?" class="h-[0.75em] font-serif italic [image-rendering:pixelated] inline align-middle -translate-y-1.5">
 					</h2>
 					
 					<p class="text-xl md:text-2xl opacity-90 font-pixel">
-						You can make any game you want as long as it can be deployed on itch.io! All games made must be deployed and available online for other participants to play and experience. We will only accept itch.io submission links.
-						<br>
-						<br>
-						Here are some cool projects from past hackathons to get you inspired:
+						Teams built games and put them on itch.io for everyone to play.
 					</p>
-					
-					<ul class="space-y-2 font-pixel text-xl md:text-2xl">
-						<li class="flex items-start">
-							<span class="mr-4">•</span>
-							<a href="https://bucketfish.itch.io/remedy-renemy" target="_blank" class="underline mr-2">Remedy Renemy</a>by Tongyu and Kai Ling
-						</li>
-						<li class="flex items-start">
-							<span class="mr-4">•</span>
-							<a href="https://nanomars.itch.io/not-an-idle" target="_blank" class="underline mr-2">Not an Idle</a> by Armand
-						</li>
-						<li class="flex items-start">
-							<span class="mr-4">•</span>
-							<a href="https://juanes10201.itch.io/speedtickers" target="_blank" class="underline mr-2">SPEEDTICKERS</a> by Agustin
-						</li>
-					</ul>
-					
-					<p class="text-xl md:text-2xl opacity-90 font-pixel leading-relaxed">
-						We'll have workshops and activities before Daydream to help you learn game development using Godot! 
+
+					<p class="text-xl md:text-2xl font-pixel">
+						<a href="https://www.butwalhacks.com/events/daydream-butwal" class="underline">See photos from Daydream Butwal</a>
 					</p>
-					
-					<!-- Bottom section with input -->
-					<div class="flex flex-col md:flex-row md:items-end gap-10 pt-8">
-						<div>
-							<h3 class="text-3xl md:text-4xl font-pixel mb-4">Stuck?</h3>
-							<button 
-								class="bg-[#D1E3EE] text-[#061E2D] px-8 py-4 font-pixel text-xl md:text-2xl hover:bg-[#B8D3E0] cursor-pointer max-sm:w-full"
-								on:click={dreamIdea}
-							>
-								Dream an idea for me
-							</button>
-						</div>
-						
-						<div class="flex-1">
-							<div class="border-2 border-[#D1E3EE] p-6 min-h-40 max-h-40 w-full flex items-start overflow-y-auto idea-output-box">
-								{#if ideaText}
-									<p class="font-pixel text-xl md:text-2xl text-[#D1E3EE] w-full">
-										{ideaText}{#if isTyping}<span class="animate-pulse">|</span>{/if}
-									</p>
-								{:else if showDice}
-									<div class="flex items-center justify-around w-full h-full">
-										{#each diceNumbers as diceNumber}
-											<img 
-												src="/dice/dice-{diceNumber}.png" 
-												alt="Dice showing {diceNumber}"
-												class="h-24 w-24 object-contain flex-shrink-0 max-w-[30%] [image-rendering:pixelated]"
-											/>
-										{/each}
-									</div>
-								{/if}
-							</div>
-						</div>
-					</div>
 				</div>
 			</div>
 		</div>
 	</div>
 
-<div class="w-full pb-24 max-md:pt-16 bg-gradient-to-b from-[#FAE3C9] to-[#e99cce] relative flex flex-col items-center justify-center">
-	<img src="faq-clouds.png" alt="" class="w-full">
-	<img src="faq.png" alt="FAQ" class="mb-12 h-24 scale-175 max-md:scale-120">
-
-	<!-- FAQ Grid -->
-	<div class="grid grid-cols-2 gap-8 max-w-6xl px-8 z-10 max-[900px]:grid-cols-1 max-md:gap-16">
-		<!-- FAQ Item 1 -->
-		<div class="relative transform -rotate-2">
-			<img src="window-3.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24 opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">Who can participate in Daydream?</h3>
-				<p class="text-sm">All high-school & upper-middle-school aged students are welcome to come!</p>
-		</div>
-		</div>
-
-		<!-- FAQ Item 2 -->
-		<div class="relative transform rotate-1">
-			<img src="window-4.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24 opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">Can I organize a Daydream in my city?</h3>
-				<p class="text-sm">Definitely! Contact us via daydream@hackclub.com or join #daydream on slack.</p>
-			</div>
-		</div>
-
-		<!-- FAQ Item 3 -->
-		<div class="relative transform rotate-2">
-			<img src="window-2.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24  opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">All this, for free?</h3>
-				<p class="text-sm">Yep! Food, swag and good vibes are all included. Plus, if you're joining us from afar, we'll cover the cost of gas or a bus / train ticket.</p>
-			</div>
-		</div>
-
-		<!-- FAQ Item 4 -->
-		<div class="relative transform -rotate-1">
-			<img src="window-1.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24  opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">What do I need?</h3>
-				<p class="text-sm">Your laptop, chargers, toiletries, sleeping bags, and an open mind!</p>
-			</div>
-		</div>
-
-		<!-- FAQ Item 5 -->
-		<div class="relative transform rotate-1">
-			<img src="window-4.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24 opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-1 max-md:text-base">What has Hack Club done before?</h3>
-				<p class="text-sm">Hack Club has run a hackathon in at GitHub HQ, a Game Jam in 50 cities, a hackathon on a train from Vermont to Los Angeles, and more!</p>
-			</div>
-		</div>
-
-		<!-- FAQ Item 6 -->
-		<div class="relative transform rotate-1">
-			<img src="window-3.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24 opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">I'm not good at coding. Can I still participate?</h3>
-				<p class="text-sm">This game jam is for all skill levels! We'll have workshops and other events so join us and let's learn together.</p>
-			</div>
-		</div>
-
-		<!-- FAQ Item 7 -->
-		<div class="relative transform -rotate-2">
-			<img src="window-2.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24 opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">What if my parents are concerned?</h3>
-				<p class="text-sm">We're here to help! You can see our parent guide here, or they can reach out to us at daydream@hackclub.com for questions.</p>
-			</div>
-		</div>
-
-		<!-- FAQ Item 8 -->
-		<div class="relative transform -rotate-1">
-			<img src="window-1.png" alt="window" class="w-full h-full object-contain max-md:scale-130 max-xl:scale-110 max-lg:scale-115">
-			<div class="absolute top-20 left-12 right-12 bottom-16 flex flex-col items-center justify-center text-center px-24 opacity-70 max-[900px]:mx-[15vw] max-sm:mx-0 max-sm:px-5 max-lg:px-14 max-xl:px-18">
-				<h3 class="text-xl font-serif font-bold mb-4 max-lg:mb-0 max-md:text-base">What can I make at Daydream?</h3>
-				<p class="text-sm">ANY type of game based on the theme! Platformer, visual novel, clicker game, etc. Be as creative as possible!</p>
-			</div>
-		</div>
-	</div>
-
-	<div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
-</div>
-
 <!-- Code of Conduct Section -->
-<section class="relative py-20 bg-gradient-to-b from-[#87CEEB] to-[#98D8E8] overflow-hidden">
+<!-- The computer's keyboard hangs over the top of this section. -->
+<section class="relative pt-[calc(5rem+10vw)] pb-20 bg-gradient-to-b from-[#87CEEB] to-[#98D8E8] overflow-hidden">
 	<!-- Background clouds -->
-	<div class="absolute inset-0 bg-[url('clouds-loop.png')] bg-repeat opacity-30 animate-pulse"></div>
+	<div class="absolute inset-0 bg-[url('/clouds-loop.png')] bg-repeat opacity-30 animate-pulse"></div>
 	
 	<div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
 		<div class="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border-2 border-white/50 transform hover:scale-105 transition-transform duration-300">

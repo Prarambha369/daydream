@@ -29,11 +29,11 @@ const pageUrl = 'https://daydream.butwalhacks.com/sponsor-us';
   <div class="relative bg-[#f0f9ff] border-[8px] border-b-[14px] border-[#888896] rounded-xl shadow-xl overflow-hidden">
     <div class="w-full bg-[url('/billboard-bg-texture.png')] bg-contain bg-repeat py-10 relative" style="border-bottom: 8px solid #B4B4C5;">
       <h1 class="text-5xl font-serif text-[#F0F0FF] text-center tracking-wide drop-shadow">Sponsor Us</h1>
-      <div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
+      <div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-60 pointer-events-none"></div>
     </div>
 
     <div class="relative bg-gradient-to-b from-[#CCF4FD] to-[#AECDF6] px-6 sm:px-10 pb-16 pt-10">
-      <div class="absolute top-0 left-0 w-full h-full bg-[url('brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-40 pointer-events-none"></div>
+      <div class="absolute top-0 left-0 w-full h-full bg-[url('/brushstroking.png')] bg-size-[100vw_100vh] bg-repeat mix-blend-overlay opacity-40 pointer-events-none"></div>
       <p class="mb-6 text-lg text-center max-w-3xl mx-auto text-[#335969] font-medium">Daydream Butwal took place on October 10–12, 2025. Below are the sponsorship tiers and perks that were offered to its partners.</p>
 
       <div class="mb-10 max-w-3xl mx-auto bg-white/70 backdrop-blur rounded-xl border border-[#ffffff]/60 shadow p-6 space-y-4 text-[#335969]">

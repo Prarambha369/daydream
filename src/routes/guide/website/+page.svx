@@ -19,7 +19,7 @@ cd daydream
 
 Once you have a local copy of the site, you need to duplicate the example site. In the `src/routes` folder, copy the folder called `example`, and rename the copy to whatever you want your URL to be. 
 
-For example, if you want your site to be at [daydream.hackclub.com/vermont](http://daydream.hackclub.com/vermont), name the folder `vermont`.
+For example, if you want your site to be at `daydream.hackclub.com/vermont`, name the folder `vermont`.
 
 Next, you need to configure your event. Open `src/routes/yourcity/+page.svelte` in a text editor, and look at the top. Change all the fields to the information for your event\!
 
